@@ -1,0 +1,47 @@
+[
+  {
+    "id": "T-1",
+    "title": "Task storage",
+    "description": "Create the `todo` package with a storage module, `todo/store.py`, that keeps tasks in the JSON file described in README.md. Other tickets build the command line on top of it.",
+    "acceptance": [
+      "`add(title)` stores a new task with `done` false and returns it; ids start at 1 and increase by 1",
+      "`all()` returns every stored task in the order added, and an empty list when the file does not exist yet",
+      "Tasks survive between separate calls (they are read from and written to the file, not kept in memory)",
+      "The file path comes from `TODO_FILE` when set, otherwise `./todo.json`"
+    ],
+    "depends_on": []
+  },
+  {
+    "id": "T-2",
+    "title": "Command line: add and list",
+    "description": "Add `todo/__main__.py` so the tool runs as `python3 -m todo <command>`, using the storage module.",
+    "acceptance": [
+      "`python3 -m todo add \"buy milk\"` stores the task and prints `Added 1: buy milk`",
+      "`python3 -m todo list` prints one line per task in the form `[ ] 1 buy milk`",
+      "`python3 -m todo list` prints `No tasks.` when there are none",
+      "An unknown or missing command prints a usage message to stderr and exits with status 2"
+    ],
+    "depends_on": ["T-1"]
+  },
+  {
+    "id": "T-3",
+    "title": "Mark a task done",
+    "description": "Add a `done` command that marks one task as finished.",
+    "acceptance": [
+      "`python3 -m todo done 1` marks task 1 as done and prints `Done 1: buy milk`",
+      "After that, `python3 -m todo list` shows the task as `[x] 1 buy milk`",
+      "An id that does not exist prints an error to stderr and exits with status 1, leaving the file unchanged"
+    ],
+    "depends_on": ["T-2"]
+  },
+  {
+    "id": "T-4",
+    "title": "Reject empty titles",
+    "description": "A task with no real title is a mistake. The storage module should refuse it.",
+    "acceptance": [
+      "`add` raises `ValueError` for a title that is empty or only whitespace, and stores nothing",
+      "Leading and trailing whitespace is stripped from a valid title before it is stored"
+    ],
+    "depends_on": ["T-1"]
+  }
+]

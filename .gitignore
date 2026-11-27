@@ -1,0 +1,8 @@
+.env*
+.env.gh
+# Separate git repositories: the toy sandbox and collected third-party tools (264 MB)
+sandbox/
+thirdparty/
+
+__pycache__/
+.venv/

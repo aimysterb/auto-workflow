@@ -1,13 +1,13 @@
 # Handoff: autonomous development workflow
 
-Written 2026-11-27 at the end of the first working session, for the Claude Code session that continues this work (inside a Docker container) and for the project owner. Paths are relative to this directory, the project root.
+Written 2026-11-27 at the end of the first working session and updated the same day after the second session (inside the Docker container), which did the first real runs. For the Claude Code session that continues this work and for the project owner. Paths are relative to this directory, the project root.
 
 ## Start here
 
 1. Read this file to the end, then `driver/README.md` and `driver/drive.py` (about 500 lines; it is the whole product so far).
 2. Check the environment (see "Environment the container needs").
-3. Run the scenario tests. All 14 should pass: `python -m pytest driver/tests -q`
-4. Do the first real run, which is where the last session stopped: see "Where we paused".
+3. Run the scenario tests. All 16 should pass: `.venv/bin/python -m pytest driver/tests -q`
+4. Read "Where we paused": the toy has been run end to end and the next step is a conversation with the owner.
 
 ## What the project is
 
@@ -21,7 +21,7 @@ That design is large (2,838 lines, a 24-item backlog, nothing built). We reviewe
 - **Runtime shape: an outer script that launches a fresh headless agent session per step.** Not one long session that spawns subagents.
 - **Kept from the v2.2 design**, because it is the real value: fixed human touchpoints, three decision tiers, a decision queue and an assumptions log, a capped ticket loop, independent review in a separate context, evidence before "done", and a handoff package.
 - **Deferred** until real runs justify them: the Observer and self-improvement loop, `check:rules` and the run audit, skill ledgers, the enforcement ladder, multi-agent parallelism, user profiling, and the 28 third-party skills in `thirdparty/claude-code-workflow-master/`.
-- **Order of work:** thin driver (done), toy project run end to end (next), then extend based on what the run shows.
+- **Order of work:** thin driver (done), toy project run end to end (done 2026-11-27), then extend based on what the run shows (next).
 
 ## What exists
 
@@ -29,15 +29,15 @@ That design is large (2,838 lines, a 24-item backlog, nothing built). We reviewe
 |---|---|
 | `driver/drive.py` | The driver. Python standard library only. |
 | `driver/prompts/` | `contract.md` (shared rules and the three tiers) plus one prompt per step: `execute`, `review`, `fix`, `debug`. |
-| `driver/tests/` | 14 scenario tests using `fake_agent.py`, a scripted stand-in for the agent CLI. No model needed. |
+| `driver/tests/` | 16 scenario tests using `fake_agent.py`, a scripted stand-in for the agent CLI. No model needed. |
 | `driver/README.md` | Usage, config keys, and what the driver writes. |
 | `examples/todo-cli/` | Template of the toy project: a spec, a check command, four tickets. |
 | `examples/make-toy.sh` | Creates a fresh sandbox copy of the toy as its own git repository. |
-| `sandbox/todo-cli/` | A sandbox already created, one commit, four tickets all `todo`. Never run. |
+| `sandbox/todo-cli/` | The toy after its first real runs: all four tickets `done` and merged into `main`. Its `.workflow/` holds the events, transcripts, assumptions and the latest handoff. |
 | `workflow-prompt/` | The owner's v2.2 design, split into files. Its own rule checker passes (71 of 71). Reference only. |
 | `thirdparty/` | Other people's tools the owner collected as prior art. `gnhf` is the closest relative: an outer loop that commits each successful agent iteration. |
 
-This directory is not a git repository. `sandbox/todo-cli/` is one, on its own.
+This directory is now a git repository too (the owner committed this file), but `driver/`, `examples/` and the rest are not committed yet. `sandbox/todo-cli/` is its own repository, nested inside.
 
 ## How the driver behaves
 
@@ -59,36 +59,46 @@ execute -> check -> review -> [fix -> check -> [debug -> check]] -> DONE | BLOCK
 ## Verified and not verified
 
 Verified:
-- The loop logic, through the 14 scenario tests (happy path, one fix pass, the four-session cap, debug rescue, Tier 3 parking, agent crash, unusable review, read-only review, timeout, ticket limit and cost cap, dirty tree).
-- The flags the driver passes (`-p`, `--output-format json`, `--permission-mode`, `--allowedTools`, `--model`) exist in Claude Code 2.1.332.
-- A real headless call returns one JSON object containing `result`, `total_cost_usd`, `is_error` and `num_turns`, which is what `parse_cli_output` reads.
+- The loop logic, through the 16 scenario tests (happy path, one fix pass, the four-session cap, debug rescue, Tier 3 parking, agent crash, unusable review, read-only review, refused tool calls logged, timeout, ticket limit and cost cap, dirty tree, missing git identity).
+- The flags the driver passes exist in Claude Code 2.1.332, and a real headless call returns the JSON `parse_cli_output` reads.
+- **The real happy path, on the toy (2026-11-27).** All four tickets went execute, check, review, merge with Claude Opus 5.5 at high effort. Every session ended with a report the driver parsed. Every check passed first time, and no review finding was blocking.
+  - Per session: 20 to 42 s and $0.18 to $0.26. Per ticket: about $0.40 and 1 minute. The whole toy (8 sessions): $1.66 and under 5 minutes.
+- The reviewer can read the diff through its allowlist. Its reviews went criterion by criterion and graded sensibly (9 findings over 4 tickets, all `minor`, all specific).
+- The executors logged sensible Tier 2 assumptions (6 in `sandbox/todo-cli/.workflow/assumptions.md`) and honest limitations.
+- The built CLI does what the tickets say (smoke-tested by hand: add, list, done, unknown id, blank title, unknown or missing command).
 
-Not verified, because no real ticket has run yet:
-- That a real model ends its reply with a report the driver can parse.
-- That the reviewer's tool allowlist (`Bash(git diff:*)` and similar) actually lets it read the diff. The result JSON has a `permission_denials` field worth checking; the driver does not record it yet.
-- That the prompts produce good work and that review findings are specific enough for a single fix pass.
-- Real cost and duration per ticket.
+Not verified with a real model, because the toy was too easy to trigger them:
+- The fix pass, the debug pass, BLOCKED, and a Tier 3 question. These paths are covered only by the scenario tests.
+- Whether a review finding is specific enough for a single fix pass to resolve.
+- Behaviour on anything bigger than the toy: a session timeout, the cost cap, an existing codebase.
+
+## What the first real runs found (second session)
+
+1. **Driver bug, fixed:** git had no identity in the sandbox (the container sets it only in this repository's local config). The driver learned this only when it tried to commit, after paying for the executor session, and exited with the sandbox left on `wf/T-1` with staged work. It now checks `git var GIT_AUTHOR_IDENT` and `GIT_COMMITTER_IDENT` before anything else. Test: `test_missing_git_identity_is_refused_before_any_session`.
+2. **Observability gap, fixed:** a reviewer tried to re-run the tests, which its allowlist correctly refused, and only the raw transcript showed it. Session events now carry `denied`: a list of the refused tool calls. Test: `test_refused_tool_calls_are_logged`. The review prompt now tells the reviewer which commands it has, and no reviewer hit a refusal after that.
+3. **Environment:** see the container notes under "Environment the container needs".
+4. **Open, for the owner:** `.workflow/HANDOFF.md` covers only the latest run. After running T-1 alone and then the rest, the final handoff omits T-1 from "Finished" and "Things to try", although the tester tests the whole product. A natural fix is to cover everything since the last handoff the owner gave feedback on, which fits the "capture the owner's test feedback" candidate below.
 
 ## Where we paused
 
-The first real run could not happen on the host: the only logged-in Claude was the Windows VS Code extension, while the project and Python live in WSL. The owner is moving the work into a container for that reason.
+The toy ran end to end and the owner has the result to test: `sandbox/todo-cli/.workflow/HANDOFF.md`, runnable from `sandbox/todo-cli` as `python3 -m todo ...` (with `.venv/bin` on `PATH`).
 
 Next steps, in order:
 
-1. Run one ticket only: `python driver/drive.py run sandbox/todo-cli --max-tickets 1`. The toy config caps a run at $10 and each session at 15 minutes.
-2. Read what happened before running more: `sandbox/todo-cli/.workflow/HANDOFF.md`, `events.jsonl`, and the prompts and transcripts under `.workflow/runs/`. Fix whatever the real run exposes in the driver or the prompts, and add a scenario test for each driver bug.
-3. Run the remaining tickets (`run` again; it picks up where it left off) and show the owner the result. They act as the tester and give feedback.
-4. Only then discuss with the owner what to add next. Candidates we named: a planning step that turns a spec into tickets (tickets are hand-written today), a short retrospective note per run, and capture of the owner's test feedback.
+1. The owner tests the toy and gives feedback.
+2. Exercise the paths a real model has not hit yet (fix, debug, BLOCKED, Tier 3) before building on them. The cheapest way is one or two harder or deliberately ambiguous tickets added to the toy, for example one that conflicts with an earlier assumption, or one with a hidden edge case the tests must catch.
+3. Then discuss with the owner what to add next. Candidates named so far: a planning step that turns a spec into tickets (tickets are hand-written today), a short retrospective note per run, capture of the owner's test feedback (with the handoff-scope fix above), and moving to a small real project.
 
 To start the toy over: delete `sandbox/todo-cli` and run `bash examples/make-toy.sh`.
 
 ## Environment the container needs
 
-- `git`, with `user.name` and `user.email` set. The driver commits, and exits if a git command fails.
-- `python3`, version 3.12 preferred. The toy's check command calls `python3`.
+- `git`, with `user.name` and `user.email` set **in the target project** (globally or in its own config). The driver now refuses to start without them. In this container they are set only in this repository's local config, so they were copied into `sandbox/todo-cli/.git/config`; a sandbox recreated with `make-toy.sh` needs the same: `git -C sandbox/todo-cli config user.name "$(git config user.name)"` and the same for `user.email`.
+- `python3`, version 3.12 preferred. The toy's check command calls `python3`. **This container (Alpine) has no system `python3`**; the uv-managed `.venv` provides one. Run the driver with `.venv/bin` first on `PATH` so the check command and the agent sessions find it: `PATH="$PWD/.venv/bin:$PATH" .venv/bin/python driver/drive.py run sandbox/todo-cli`.
+- **This directory is a Windows drive mounted over 9p**, where every file reports mode 777. In an existing repository, git then sees every file as modified (mode change) and the driver refuses the dirty tree. Fix per repository: `git config core.fileMode false` (already done in `sandbox/todo-cli`).
 - The `claude` CLI on `PATH` and logged in. The driver's default agent command is `claude -p --output-format json`.
 - `pytest` for the driver's tests. It is the only dependency.
-- The `.venv/` in this directory was created by `uv` on the WSL host (Python 3.12.3 at `/usr/bin`) and has `pytest` installed. It may not work inside a container. If `.venv/bin/python` fails, recreate it (`uv venv --python 3.12 && uv pip install pytest`) or use the container's own Python.
+- The `.venv/` now points at a uv-managed Python 3.12.16 inside the container, and `pytest` was installed into it with `uv pip install --python .venv/bin/python pytest`.
 
 ## Things that will trip you up
 
@@ -97,7 +107,7 @@ To start the toy over: delete `sandbox/todo-cli` and run `bash examples/make-toy
 - **Executor sessions get unrestricted `Bash`.** Inside a container that is acceptable; it was the main reason not to run unattended on the host.
 - **Agent sessions inherit the user-level Claude configuration** of whoever runs the driver (settings, skills, MCP servers). A clean container avoids surprises.
 - **Text encoding:** the driver uses Python's default encoding for files and subprocess output. That is UTF-8 on Linux. On Windows it would need `python -X utf8`.
-- **Default model:** sessions use the CLI's default model unless `exec_model` or `review_model` is set in the project's `.workflow/config.json`. The v2.2 design wanted a stronger model for review than for execution. Not decided yet; ask the owner if cost matters.
+- **Default model:** sessions use the CLI's default model unless `exec_model` or `review_model` is set in the project's `.workflow/config.json`. In this container that is Claude Opus 5.5 at high effort (from the user settings), at about $0.20 per session. The v2.2 design wanted a stronger model for review than for execution. Not decided yet; ask the owner if cost matters.
 
 ## How the owner likes to work
 

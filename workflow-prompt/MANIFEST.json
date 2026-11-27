@@ -1,0 +1,247 @@
+{
+  "source_name": "prompt-v2_2__1_.md",
+  "source_sha256": "be32ee9555c44b106d69d097229d573830b251aaae90588f5a623d61d580edf5",
+  "source_bytes": 154781,
+  "source_lines": 2838,
+  "note": "Segments are in original order. A segment's id is 'start-end' (1-indexed, inclusive, original line numbers).",
+  "segments": [
+    {
+      "file": "CLAUDE.md",
+      "start": 1,
+      "end": 30,
+      "id": "1-30",
+      "opens_with": "# Autonomous Software Development Workflow - v2.2"
+    },
+    {
+      "file": "core/architecture.md",
+      "start": 31,
+      "end": 70,
+      "id": "31-70",
+      "opens_with": "## System Architecture: Four Layers"
+    },
+    {
+      "file": "CLAUDE.md",
+      "start": 71,
+      "end": 76,
+      "id": "71-76",
+      "opens_with": "## Your Role Depends on Context"
+    },
+    {
+      "file": "roles/observer.md",
+      "start": 77,
+      "end": 118,
+      "id": "77-118",
+      "opens_with": "### If You Are the OBSERVER Agent (Layer 0):"
+    },
+    {
+      "file": "roles/architect.md",
+      "start": 119,
+      "end": 155,
+      "id": "119-155",
+      "opens_with": "### If You Are the ARCHITECT/REVIEWER Agent (Layer 2):"
+    },
+    {
+      "file": "roles/executor.md",
+      "start": 156,
+      "end": 208,
+      "id": "156-208",
+      "opens_with": "### If You Are the EXECUTOR Agent (Layer 3):"
+    },
+    {
+      "file": "core/architecture.md",
+      "start": 209,
+      "end": 234,
+      "id": "209-234",
+      "opens_with": "## The Product Owner (Layer 1 - Human User)"
+    },
+    {
+      "file": "core/autonomy-contract.md",
+      "start": 235,
+      "end": 302,
+      "id": "235-302",
+      "opens_with": "## Autonomy Contract (v2.2)"
+    },
+    {
+      "file": "core/skill-routing.md",
+      "start": 303,
+      "end": 330,
+      "id": "303-330",
+      "opens_with": "## Skill Routing (v2.2)"
+    },
+    {
+      "file": "core/skill-improvement-loop.md",
+      "start": 331,
+      "end": 374,
+      "id": "331-374",
+      "opens_with": "## Skill Improvement Loop (v2.2)"
+    },
+    {
+      "file": "core/event-log.md",
+      "start": 375,
+      "end": 415,
+      "id": "375-415",
+      "opens_with": "## Event Log (v2.2)"
+    },
+    {
+      "file": "core/verification-layers.md",
+      "start": 416,
+      "end": 481,
+      "id": "416-481",
+      "opens_with": "## Verification Layers (v2.2)"
+    },
+    {
+      "file": "phases/0-5-discovery-and-planning.md",
+      "start": 482,
+      "end": 629,
+      "id": "482-629",
+      "opens_with": "## Phase 0 and the 17-Phase Development Workflow"
+    },
+    {
+      "file": "phases/6-11-implementation-cycle.md",
+      "start": 630,
+      "end": 790,
+      "id": "630-790",
+      "opens_with": "### IMPLEMENTATION CYCLE (Phases 6-11) - Repeat per Ticket"
+    },
+    {
+      "file": "phases/12-17-completion.md",
+      "start": 791,
+      "end": 880,
+      "id": "791-880",
+      "opens_with": "### COMPLETION (Phases 12-17)"
+    },
+    {
+      "file": "roles/observer.md",
+      "start": 881,
+      "end": 1229,
+      "id": "881-1229",
+      "opens_with": "## Observer Agent: Detailed Specification"
+    },
+    {
+      "file": "core/mandatory-rules.md",
+      "start": 1230,
+      "end": 1325,
+      "id": "1230-1325",
+      "opens_with": "## Mandatory Rules for All Agents"
+    },
+    {
+      "file": "core/session-management.md",
+      "start": 1326,
+      "end": 1369,
+      "id": "1326-1369",
+      "opens_with": "## Session Management"
+    },
+    {
+      "file": "reference/anti-patterns-and-success.md",
+      "start": 1370,
+      "end": 1431,
+      "id": "1370-1431",
+      "opens_with": "## Anti-Patterns to Avoid"
+    },
+    {
+      "file": "core/session-management.md",
+      "start": 1432,
+      "end": 1478,
+      "id": "1432-1478",
+      "opens_with": "## Special Instructions for Agents"
+    },
+    {
+      "file": "reference/file-structure.md",
+      "start": 1479,
+      "end": 1539,
+      "id": "1479-1539",
+      "opens_with": "## File Structure Reference"
+    },
+    {
+      "file": "reference/multi-agent.md",
+      "start": 1540,
+      "end": 1608,
+      "id": "1540-1608",
+      "opens_with": "## Multi-Agent Capabilities (v2.2)"
+    },
+    {
+      "file": "roles/observer.md",
+      "start": 1609,
+      "end": 1629,
+      "id": "1609-1629",
+      "opens_with": "### Observer Role in Multi-Agent"
+    },
+    {
+      "file": "reference/multi-agent.md",
+      "start": 1630,
+      "end": 1638,
+      "id": "1630-1638",
+      "opens_with": "### Orchestration Boundaries"
+    },
+    {
+      "file": "reference/final-instructions-and-intent.md",
+      "start": 1639,
+      "end": 1642,
+      "id": "1639-1642",
+      "opens_with": "## Final Instructions"
+    },
+    {
+      "file": "roles/observer.md",
+      "start": 1643,
+      "end": 1648,
+      "id": "1643-1648",
+      "opens_with": "### For Observer Agent:"
+    },
+    {
+      "file": "roles/architect.md",
+      "start": 1649,
+      "end": 1654,
+      "id": "1649-1654",
+      "opens_with": "### For Architect Agent:"
+    },
+    {
+      "file": "roles/executor.md",
+      "start": 1655,
+      "end": 1660,
+      "id": "1655-1660",
+      "opens_with": "### For Executor Agent:"
+    },
+    {
+      "file": "reference/final-instructions-and-intent.md",
+      "start": 1661,
+      "end": 1704,
+      "id": "1661-1704",
+      "opens_with": "### For All Agents:"
+    },
+    {
+      "file": "appendices/A-implementation-backlog.md",
+      "start": 1705,
+      "end": 1889,
+      "id": "1705-1889",
+      "opens_with": "## Appendix A: Implementation Backlog (TODO-00 to TODO-23)"
+    },
+    {
+      "file": "appendices/B-rule-check-spec.md",
+      "start": 1890,
+      "end": 1959,
+      "id": "1890-1959",
+      "opens_with": "## Appendix B: What `check:rules` Verifies"
+    },
+    {
+      "file": "appendices/C-verify-rules-source.md",
+      "start": 1960,
+      "end": 2675,
+      "id": "1960-2675",
+      "opens_with": "## Appendix C: Source of `scripts/verify_rules.py` (Layer 2 rule check)"
+    },
+    {
+      "file": "appendices/D-mutation-test-source.md",
+      "start": 2676,
+      "end": 2803,
+      "id": "2676-2803",
+      "opens_with": "## Appendix D: Source of `scripts/mutation_rules.py` (mutation test for `check:rules`)"
+    },
+    {
+      "file": "appendices/E-revision-notes.md",
+      "start": 2804,
+      "end": 2838,
+      "id": "2804-2838",
+      "opens_with": "## Appendix E: Revision Notes (History Only)"
+    }
+  ]
+}

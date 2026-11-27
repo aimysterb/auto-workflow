@@ -1,0 +1,6 @@
+{
+  "check": "python3 -m unittest discover -s tests -q",
+  "run": "`python3 -m todo add \"buy milk\"`, then `python3 -m todo list`",
+  "session_timeout_s": 900,
+  "max_cost_usd": 10
+}
