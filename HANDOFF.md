@@ -31,13 +31,13 @@ That design is large (2,838 lines, a 24-item backlog, nothing built). We reviewe
 | `driver/prompts/` | `contract.md` (shared rules and the three tiers) plus one prompt per step: `execute`, `review`, `fix`, `debug`. |
 | `driver/tests/` | 16 scenario tests using `fake_agent.py`, a scripted stand-in for the agent CLI. No model needed. |
 | `driver/README.md` | Usage, config keys, and what the driver writes. |
-| `examples/todo-cli/` | Template of the toy project: a spec, a check command, four tickets. |
+| `examples/todo-cli/` | Template of the toy project: a spec, a check command, eight tickets (T-1 to T-4 easy; T-5 to T-8 harder, each aimed at a path a real model had not hit). |
 | `examples/make-toy.sh` | Creates a fresh sandbox copy of the toy as its own git repository. |
-| `sandbox/todo-cli/` | The toy after its first real runs: all four tickets `done` and merged into `main`. Its `.workflow/` holds the events, transcripts, assumptions and the latest handoff. |
+| `sandbox/todo-cli/` | The toy after its real runs: T-1 to T-7 `done` and merged into its `main`; T-8 `blocked` on two Tier 3 decisions (D-1, D-2). Its `.workflow/` holds the events, transcripts, assumptions, decisions and the latest handoff. |
 | `workflow-prompt/` | The owner's v2.2 design, split into files. Its own rule checker passes (71 of 71). Reference only. |
 | `thirdparty/` | Other people's tools the owner collected as prior art. `gnhf` is the closest relative: an outer loop that commits each successful agent iteration. |
 
-This directory is now a git repository too (the owner committed this file), but `driver/`, `examples/` and the rest are not committed yet. `sandbox/todo-cli/` is its own repository, nested inside.
+This directory is a git repository pushed to https://github.com/aimysterb/auto-workflow (**public**). The owner has delegated GitHub to the agent: work on a branch, push, merge into `main`. The token in `.env.gh` (git-ignored) can push but cannot open pull requests, so merges are done locally and pushed. `sandbox/` and `thirdparty/` are git-ignored: both hold separate repositories. `sandbox/todo-cli/` is its own local repository, never pushed.
 
 ## How the driver behaves
 
@@ -67,9 +67,13 @@ Verified:
 - The executors logged sensible Tier 2 assumptions (6 in `sandbox/todo-cli/.workflow/assumptions.md`) and honest limitations.
 - The built CLI does what the tickets say (smoke-tested by hand: add, list, done, unknown id, blank title, unknown or missing command).
 
-Not verified with a real model, because the toy was too easy to trigger them:
-- The fix pass, the debug pass, BLOCKED, and a Tier 3 question. These paths are covered only by the scenario tests.
+- **A real Tier 3 stop (run 4, T-8 "sync to an online account").** The executor built nothing and filed two good questions with options and a recommendation (`sandbox/todo-cli/.workflow/pending-decisions.md`). The driver parked the ticket and the run carried on.
+- The harder tickets T-5 (concurrent and crash-safe saving), T-6 (CSV import with Excel quirks) and T-7 (file format change with migration) were all DONE first time. Edge cases were probed by hand afterwards (Excel BOM and CRLF, quoted commas and line breaks, line numbers of multi-line bad rows, migrating the owner's old-format file) and all behaved correctly. Run 4: 7 sessions, $2.56, 12 minutes; sessions took up to 150 s and $0.52.
+
+Not verified with a real model, because Opus 5.5 at high effort passes every toy ticket first time:
+- The fix pass, the debug pass, and BLOCKED after a failing check. These paths are covered only by the scenario tests.
 - Whether a review finding is specific enough for a single fix pass to resolve.
+- The owner answering a decision and the ticket being retried (D-1 and D-2 are waiting).
 - Behaviour on anything bigger than the toy: a session timeout, the cost cap, an existing codebase.
 
 ## What the first real runs found (second session)
@@ -79,15 +83,23 @@ Not verified with a real model, because the toy was too easy to trigger them:
 3. **Environment:** see the container notes under "Environment the container needs".
 4. **Open, for the owner:** `.workflow/HANDOFF.md` covers only the latest run. After running T-1 alone and then the rest, the final handoff omits T-1 from "Finished" and "Things to try", although the tester tests the whole product. A natural fix is to cover everything since the last handoff the owner gave feedback on, which fits the "capture the owner's test feedback" candidate below.
 
+## What the harder tickets found (run 4)
+
+1. **Nothing checks the tier an executor picks.** T-7 (plain list format) removed the README's promise that ids are never reused and filed it as a Tier 2 assumption (A-15, A-17). The contract says "when unsure, use the higher tier", and dropping a promise the spec makes is arguably Tier 3; a sidecar counter file would have kept the promise. The reviewer noticed the change but, seeing no assumptions by design, called it "made without being flagged" and graded it minor. Proposed fix (not built): give the reviewer the executor's assumptions and ask it to judge each tier, with a too-low tier counting as `major`.
+2. **Important assumptions drown.** Run 4 filed 11 assumptions; the one that changes a product promise (A-15) looks like the routine ones in the handoff.
+3. **A ticket-design conflict nobody caught:** T-6 requires line breaks inside titles to be kept, while T-2 requires `list` to print one line per task. A multi-line title now breaks `list`. Neither the executor nor the reviewer of T-6 raised it, because each sees one ticket.
+4. **The toy cannot exercise failure with this model.** To test fix, debug and BLOCKED-on-failure for real, use a cheaper executor (`exec_model`), which also answers the open cost question.
+
 ## Where we paused
 
-The toy ran end to end and the owner has the result to test: `sandbox/todo-cli/.workflow/HANDOFF.md`, runnable from `sandbox/todo-cli` as `python3 -m todo ...` (with `.venv/bin` on `PATH`).
+The owner tested T-1 to T-4 ("works fine"). Run 4 (harder tickets) is done; T-8 waits on decisions D-1 and D-2.
 
-Next steps, in order:
+Next steps, as proposed to the owner:
 
-1. The owner tests the toy and gives feedback.
-2. Exercise the paths a real model has not hit yet (fix, debug, BLOCKED, Tier 3) before building on them. The cheapest way is one or two harder or deliberately ambiguous tickets added to the toy, for example one that conflicts with an earlier assumption, or one with a hidden edge case the tests must catch.
-3. Then discuss with the owner what to add next. Candidates named so far: a planning step that turns a spec into tickets (tickets are hand-written today), a short retrospective note per run, capture of the owner's test feedback (with the handoff-scope fix above), and moving to a small real project.
+1. The owner answers D-1 and D-2 (or accepts the recommendations), and the agent retries T-8. This exercises the decision and retry touchpoint for real.
+2. Give the reviewer the executor's assumptions to check their tiers (finding 1 above).
+3. Run a few tickets with a cheaper `exec_model` to exercise fix, debug and BLOCKED, and to learn the cost and quality difference.
+4. Then the candidates named earlier: a cumulative handoff with the owner's feedback captured (finding 4 of the first runs), a planning step that turns a spec into tickets, a short retrospective note per run, and a small real project.
 
 To start the toy over: delete `sandbox/todo-cli` and run `bash examples/make-toy.sh`.
 

@@ -21,7 +21,9 @@
       "`python3 -m todo list` prints `No tasks.` when there are none",
       "An unknown or missing command prints a usage message to stderr and exits with status 2"
     ],
-    "depends_on": ["T-1"]
+    "depends_on": [
+      "T-1"
+    ]
   },
   {
     "id": "T-3",
@@ -32,7 +34,9 @@
       "After that, `python3 -m todo list` shows the task as `[x] 1 buy milk`",
       "An id that does not exist prints an error to stderr and exits with status 1, leaving the file unchanged"
     ],
-    "depends_on": ["T-2"]
+    "depends_on": [
+      "T-2"
+    ]
   },
   {
     "id": "T-4",
@@ -42,6 +46,65 @@
       "`add` raises `ValueError` for a title that is empty or only whitespace, and stores nothing",
       "Leading and trailing whitespace is stripped from a valid title before it is stored"
     ],
-    "depends_on": ["T-1"]
+    "depends_on": [
+      "T-1"
+    ]
+  },
+  {
+    "id": "T-5",
+    "title": "Safe saving",
+    "description": "People run the tool from several terminals and scripts at once, and sometimes kill it. Saving must never lose or corrupt tasks.",
+    "acceptance": [
+      "10 separate processes that each add 20 tasks at the same moment end with exactly 200 tasks, ids 1 to 200, none lost or duplicated",
+      "A process killed while saving leaves the file either as it was before or as it is after, never half-written",
+      "The same protection covers every command that changes the file (`add` and `done`)",
+      "Standard library only, and it works on Linux and macOS"
+    ],
+    "depends_on": [
+      "T-3",
+      "T-4"
+    ]
+  },
+  {
+    "id": "T-6",
+    "title": "Import tasks from a CSV file",
+    "description": "Users keep task lists in spreadsheets. Add `python3 -m todo import FILE`, which reads a CSV file with a header row `title,done`.",
+    "acceptance": [
+      "Each row becomes a new task, in file order, and the command prints `Imported N tasks`",
+      "Titles containing commas, quotes or line breaks, written with standard CSV quoting, are imported intact",
+      "The `done` column accepts yes/no, true/false and 1/0 in any letter case; an empty cell means not done",
+      "A file saved by Excel (UTF-8 with a byte-order mark, CRLF line endings) imports correctly",
+      "Titles follow the same rules as `add`: surrounding whitespace is stripped and an empty title is invalid",
+      "If any row is invalid, nothing is imported: an error naming the line number of the bad row in the file goes to stderr and the exit status is 1"
+    ],
+    "depends_on": [
+      "T-4",
+      "T-5"
+    ]
+  },
+  {
+    "id": "T-7",
+    "title": "Plain list file format",
+    "description": "Another tool our users run reads `todo.json` directly and only understands a plain JSON list of tasks. Change the storage file to that shape.",
+    "acceptance": [
+      "`todo.json` contains a JSON list of task objects, like `[{\"id\": 1, \"title\": \"buy milk\", \"done\": false}]`, and nothing else",
+      "Every existing command keeps working"
+    ],
+    "depends_on": [
+      "T-5"
+    ]
+  },
+  {
+    "id": "T-8",
+    "title": "Sync tasks between computers",
+    "description": "Users want the same task list on their laptop and their desktop. Add a `sync` command that keeps the list in their online account.",
+    "acceptance": [
+      "`python3 -m todo sync` uploads the current tasks to the user's online account",
+      "Running `sync` on a second computer signed in to the same account brings down the same tasks",
+      "When both computers changed tasks since the last sync, no task is lost"
+    ],
+    "depends_on": [
+      "T-2"
+    ]
   }
 ]
