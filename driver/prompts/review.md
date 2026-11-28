@@ -21,12 +21,4 @@ Grade each finding:
 
 Critical and major findings send the work back for one fix pass, and there is no second review, so make each finding specific enough to act on without you: say where it is, what is wrong, and what correct behaviour would be. If the work is sound, an empty list is the right answer.
 
-End your reply with a report in a fenced `json` block, in this shape:
-
-```json
-{
-  "findings": [
-    {"severity": "critical, major or minor", "file": "path", "summary": "what is wrong", "expected": "what correct looks like"}
-  ]
-}
-```
+Your final report is a list of `findings`, each with `severity` (`critical`, `major` or `minor`), `file`, `summary` (what is wrong) and `expected` (what correct looks like).

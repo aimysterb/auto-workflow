@@ -18,14 +18,4 @@ $failure
 
 For each finding, understand why it happened, fix it, and add or correct a test that would have caught it. If you believe a finding is mistaken, leave the code as it is and say so under `limitations` with your reason. Run `$check` and keep working until it passes.
 
-End your reply with a report in a fenced `json` block, in this shape:
-
-```json
-{
-  "status": "done or blocked",
-  "summary": "what you changed",
-  "assumptions": [{"assumption": "...", "why": "...", "how_to_veto": "..."}],
-  "decisions_needed": [{"question": "...", "options": "...", "recommendation": "..."}],
-  "limitations": ["..."]
-}
-```
+Your final report has these fields: `status` (`done` or `blocked`), `summary` (what you changed), `assumptions` (Tier 2, each with `why` and `how_to_veto`), `decisions_needed` (Tier 3, each with `options` and a `recommendation`) and `limitations`. Leave a list empty when there is nothing to put in it.

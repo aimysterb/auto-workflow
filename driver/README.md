@@ -1,44 +1,62 @@
-# Workflow driver (v0)
+# wf: the workflow driver
 
-An outer script that works through a project's tickets, launching a fresh headless agent session for each step.
+You say what to build; agents work out how. `wf` runs every step as a fresh headless agent session and stops only when you are needed.
 
 ```
-execute -> check -> review -> [fix -> check -> [debug -> check]] -> DONE | BLOCKED
+idea -> intake -> (you answer) -> spec: write, cold check, revise -> (you answer) -> (you approve)
+     -> plan (not built yet) -> build: per ticket execute, check, review, [fix, [debug]] -> handoff
 ```
-
-- At most four sessions per ticket. A ticket that still fails is BLOCKED, gets an entry in the decision queue, and the run moves on to tickets that do not depend on it.
-- The driver, not an agent, runs the check command, commits, merges, and writes the event log.
-- The reviewer is a separate session that sees only the ticket, the diff and the check result.
-- Each ticket is built on its own branch (`wf/<id>`) and merged into the starting branch only when DONE.
 
 ## Use
 
 ```bash
-.venv/bin/python driver/drive.py run <project>        # work through the ready tickets
-.venv/bin/python driver/drive.py status <project>     # show ticket states
-.venv/bin/python -m pytest driver/tests -q            # scenario tests (scripted agent, no model)
+bin/wf new ../my-app "What I want, in my own words."   # creates the project, runs intake, shows its questions
+cd ../my-app
+wf                        # what is waiting for you (same as `wf status`)
+wf answer D-1 yes         # accept the recommendation
+wf answer D-2 "my words"  # or answer in your own words
+wf run                    # do all the work that does not need you
+wf feedback "change X"    # revise the draft spec
+wf approve                # approve the spec
 ```
 
-Exit status of `run`: 0 all tickets done, 2 some blocked or waiting, 3 run halted (agent unavailable, ticket limit, or cost cap).
+`bin/wf` runs the driver with this repository's `.venv`; put `bin/` on your `PATH` to type `wf`. Outside a project directory, add `-C <dir>`. Exit status of `run`: 0 nothing left to do, 2 waiting on you, 3 stopped (agent unavailable, a cap reached, or a step that must be retried).
 
-## What a project needs
+Tests: `.venv/bin/python -m pytest driver/tests -q` (scripted agent, no model).
 
-A git repository with at least one commit, a clean working tree, and two files:
+## Where you come in
 
-- `.workflow/config.json`: `check` (required shell command, exit 0 means healthy) and optionally `run`, `exec_model`, `review_model`, `session_timeout_s`, `check_timeout_s`, `max_cost_usd`, `agent_cmd`, `exec_args`, `review_args`. Defaults are at the top of `drive.py`.
-- `.workflow/tickets.json`: a list of `{id, title, description, acceptance: [...], depends_on: [...]}`.
+| When | What you do |
+|---|---|
+| After intake | Read `.workflow/understanding.md`; answer at most five questions, each with a recommendation. |
+| After the spec is drafted | Answer at most five more, only if a cold reader found things only you can decide. |
+| Spec ready | Read `docs/SPEC.md`, then `wf approve` or `wf feedback "..."`. |
+| A ticket asks a Tier 3 question or gets stuck | Answer its decision; the ticket goes back in the queue with your answer as guidance. |
+| After a build run | Try the result using `.workflow/HANDOFF.md`. |
 
-`examples/make-toy.sh` creates a ready-made sandbox project.
+## What the driver owns
 
-## What the driver writes (all under `.workflow/`, kept out of git)
+The driver, never an agent, runs git, the check command and every merge, and keeps all state:
 
 | File | Contents |
 |---|---|
-| `tickets.json` | ticket `status` (`todo`, `done`, `blocked`), `branch`, `blocked_reason` |
-| `events.jsonl` | one line per run, ticket, session, check, decision and handoff event |
-| `pending-decisions.md` | Tier 3 questions and blocked tickets, waiting for a person |
-| `assumptions.md` | Tier 2 choices the agents made, each with how to veto it |
-| `HANDOFF.md` | the package for the person testing the result of the latest run |
-| `runs/<run>/<ticket>/` | every prompt, session transcript and check log |
+| `.workflow/config.json` | settings; see `DEFAULTS` in `core.py` |
+| `.workflow/idea.md` | your request, word for word |
+| `.workflow/state.json` | the current stage |
+| `.workflow/decisions.json`, `DECISIONS.md` | questions for you and your answers (the `.md` is the readable view) |
+| `.workflow/assumptions.md` | choices agents made that you may veto |
+| `.workflow/tickets.json` | tickets and their `status`, `branch`, `guidance` |
+| `.workflow/events.jsonl` | one line per stage change, session, check, decision, answer and handoff |
+| `.workflow/HANDOFF.md` | the package for testing the latest build run |
+| `.workflow/runs/<run>/<step or ticket>/` | every prompt, session transcript and check log |
+| `docs/SPEC.md` | the specification (committed; approval is a `Status: approved` line) |
 
-To retry a blocked ticket: answer its decision, add guidance to the ticket if needed, set its `status` back to `todo`, and run again.
+All of `.workflow/` stays out of git through `.git/info/exclude`.
+
+## Sessions
+
+- Every session gets `--json-schema` for its report, so the driver reads structured output, not prose.
+- Sessions are isolated from the user's own Claude settings and MCP servers (`isolate`), run at `effort` (default `high`), and may be capped per session (`session_max_usd`) and per run (`max_cost_usd`).
+- Each session runs in its own process group. A session that times out is killed with everything it started. One that exits but leaves a process holding its output (a dev server) is cut off after a short grace period.
+- Read-only steps (intake, the spec's cold check, review) are rejected and undone if they change anything. Spec steps may change only `docs/SPEC.md`.
+- Git never prompts (`GIT_TERMINAL_PROMPT=0`) and never signs.

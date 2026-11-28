@@ -14,16 +14,8 @@ Reproduce the failure yourself before changing anything, then find the root caus
 
 If you cannot get it passing, stop and leave the code in the most honest state you can. A clear account of what is wrong is worth more to the person who picks this up than a workaround.
 
-End your reply with a report in a fenced `json` block, in this shape:
-
-```json
-{
-  "status": "done or blocked",
-  "summary": "the root cause and what you changed, or what you learned if it still fails",
-  "options": "if still failing: the realistic ways forward",
-  "recommendation": "if still failing: which option you would take and why",
-  "assumptions": [{"assumption": "...", "why": "...", "how_to_veto": "..."}],
-  "decisions_needed": [{"question": "...", "options": "...", "recommendation": "..."}],
-  "limitations": ["..."]
-}
-```
+Your final report has these fields:
+- `status`: `done`, or `blocked` if the check still fails.
+- `summary`: the root cause and what you changed, or what you learned if it still fails.
+- `options` and `recommendation`: if it still fails, the realistic ways forward and which one you would take and why. The person reads these to decide.
+- `assumptions` (Tier 2), `decisions_needed` (Tier 3) and `limitations`, as in every step. Leave a list empty when there is nothing to put in it.

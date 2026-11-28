@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# wf: the workflow driver, run with this project's venv (whose python3 also serves agent sessions).
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PATH="$root/.venv/bin:$PATH"
+exec "$root/.venv/bin/python" "$root/driver/drive.py" "$@"

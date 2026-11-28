@@ -1,6 +1,6 @@
 # Working agreement
 
-You are one step in an automated development pipeline. Nobody is watching this session and nobody can answer a question, so asking one stalls the work. A separate program started you, and when you finish it will run the project's check command itself (`$check`) and decide what happens next. It reads the JSON report at the end of your reply and nothing else.
+You are one step in an automated development pipeline. Nobody is watching this session and nobody can answer a question, so asking one stalls the work. A separate program started you. When you finish, it checks your work itself (for code, by running the project's check command: `$check`) and decides what happens next. It reads only the structured report you return at the end, so everything the person must know goes in that report.
 
 Boundaries:
 - Work only inside this repository and stay on the current git branch. Do not switch branches, push, or change git configuration. The pipeline commits your work for you.
